@@ -495,7 +495,7 @@ var HOLIDAYS = {
   "2026-12-24":"단체연차",
   "2026-12-25":"성탄절"
 };
-var START_DATE = new Date(2026,11,15);   // 신규 신청은 이 날짜부터
+var START_DATE = new Date(2026,11,7);
 var END_DATE   = new Date(2026,11,29);
 
 // 한국시간(UTC+9) 오늘
@@ -540,14 +540,14 @@ async function refreshData(){
 function laptopBadge(s){ if(s.laptop==null) return ""; return s.laptop ? "<span class='laptop-badge yes'>💻 대여 Yes</span>" : "<span class='laptop-badge no'>대여 No</span>"; }
 function recordLabel(key){ return key<todayKey() ? "수강완료" : "접수완료"; }
 // 12/7~12/11 중 화요일이 아닌 기존 접수일은 지나기 전까지 '마감'으로 표시
-function isClosedDay(key){ return key>="2026-12-07" && key<="2026-12-11" && key>=todayKey(); }   // 기존 운영일은 지나기 전까지 마감 표시, 신규 신청 불가
+function isClosedDay(key){ return false; }   // 마감은 6명이 찬 날만 (인원 기준)
 function getSlots(key){ return db[key]||[]; }
 function dateKey(y,m,d){ return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"); }
 function isDisabled(y,m,d){
   var dt=new Date(y,m,d), dow=dt.getDay(), key=dateKey(y,m,d);
   if(HOLIDAYS[key])    return {disabled:true,reason:HOLIDAYS[key]};
   if(key<todayKey())   return {disabled:true,reason:"지난날"};
-  if(dow!==CLASS_DOW) return {disabled:true,reason:"수업없음"};
+  if(dow!==CLASS_DOW && !(key>="2026-12-07"&&key<="2026-12-11")) return {disabled:true,reason:"수업없음"};   // 12/7~11 기존 운영일은 빈자리 신청 가능
   if(dt<START_DATE)    return {disabled:true,reason:"예약전"};
   if(dt>END_DATE)      return {disabled:true,reason:"기간외"};
   return {disabled:false};
