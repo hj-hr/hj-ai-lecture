@@ -256,7 +256,7 @@ tbody tr:hover td{background:var(--g50)}
     <div>
       <div class="hero-badge">AI교육 선착순 예약 시스템</div>
       <h1>AI 업무 자동화 with Claude<br>강의 수강 신청</h1>
-      <div class="hero-sub">건설인사팀 주관 · 2026년 12월 ~ 2027년 2월</div>
+      <div class="hero-sub">건설인사팀 주관 · 2026년 12월</div>
       <div class="hero-meta">
         <span class="hero-chip">📅 매주 화요일</span>
         <span class="hero-chip">👥 일자별 선착순 6명</span>
@@ -483,7 +483,7 @@ async function apiInsert(row){
 
 var adminPw = "";   // 로그인 시 입력한 비번 (메모리에만 보관)
 var MAX     = 6;
-var MONTHS  = [{y:2026,m:10},{y:2026,m:11},{y:2027,m:0},{y:2027,m:1}];   // m은 0=1월
+var MONTHS  = [{y:2026,m:10},{y:2026,m:11}];    // m은 0=1월
 var MK      = ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"];
 var DOW_H   = ["일","월","화","수","목","금","토"];
 var DOW_KR  = ["일","월","화","수","목","금","토"];
@@ -493,15 +493,10 @@ var HOLIDAYS = {
   "2026-11-20":"단체연차",
   "2026-11-27":"가족의 날",
   "2026-12-24":"단체연차",
-  "2026-12-25":"성탄절",
-  "2027-01-01":"신정",
-  "2027-02-06":"설 연휴",
-  "2027-02-07":"설날",
-  "2027-02-08":"설 연휴",
-  "2027-02-09":"대체공휴일"
+  "2026-12-25":"성탄절"
 };
-var START_DATE = new Date(2026,11,7);
-var END_DATE   = new Date(2027,1,23);
+var START_DATE = new Date(2026,11,15);   // 신규 신청은 이 날짜부터
+var END_DATE   = new Date(2026,11,29);
 
 // 한국시간(UTC+9) 오늘
 function todayKey(){ return new Date(Date.now()+9*3600000).toISOString().slice(0,10); }
@@ -545,14 +540,14 @@ async function refreshData(){
 function laptopBadge(s){ if(s.laptop==null) return ""; return s.laptop ? "<span class='laptop-badge yes'>💻 대여 Yes</span>" : "<span class='laptop-badge no'>대여 No</span>"; }
 function recordLabel(key){ return key<todayKey() ? "수강완료" : "접수완료"; }
 // 12/7~12/11 중 화요일이 아닌 기존 접수일은 지나기 전까지 '마감'으로 표시
-function isClosedDay(key){ return false; }   // 마감은 6명이 찬 날만 (인원 기준)
+function isClosedDay(key){ return key>="2026-12-07" && key<="2026-12-11" && key>=todayKey(); }   // 기존 운영일은 지나기 전까지 마감 표시, 신규 신청 불가
 function getSlots(key){ return db[key]||[]; }
 function dateKey(y,m,d){ return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"); }
 function isDisabled(y,m,d){
   var dt=new Date(y,m,d), dow=dt.getDay(), key=dateKey(y,m,d);
   if(HOLIDAYS[key])    return {disabled:true,reason:HOLIDAYS[key]};
   if(key<todayKey())   return {disabled:true,reason:"지난날"};
-  if(dow!==CLASS_DOW && !(key>="2026-12-07"&&key<="2026-12-11")) return {disabled:true,reason:"수업없음"};   // 12/7~11은 기존 운영일이라 빈자리 신청 가능
+  if(dow!==CLASS_DOW) return {disabled:true,reason:"수업없음"};
   if(dt<START_DATE)    return {disabled:true,reason:"예약전"};
   if(dt>END_DATE)      return {disabled:true,reason:"기간외"};
   return {disabled:false};
@@ -800,7 +795,7 @@ async function exportCSV(){
   });
   var blob=new Blob(["\uFEFF"+lines.join("\n")],{type:"text/csv;charset=utf-8;"});
   var url=URL.createObjectURL(blob);
-  var a=document.createElement("a"); a.href=url; a.download="HJ_AI교육_예약명단_2026-2027.csv"; a.click();
+  var a=document.createElement("a"); a.href=url; a.download="HJ_AI교육_예약명단_2026.csv"; a.click();
   URL.revokeObjectURL(url);
   toast("CSV 파일이 다운로드되었습니다.","success");
 }
